@@ -1,9 +1,15 @@
+import { fakeApi } from './demoApi'
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
+export const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
+  || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === 'true')
 
 export function getToken() { return localStorage.getItem('fintrack_token') }
 export function setToken(token: string | null) { token ? localStorage.setItem('fintrack_token', token) : localStorage.removeItem('fintrack_token') }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (isDemoMode) return fakeApi<T>(path, options)
+
   const headers = new Headers(options.headers)
   if (!(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
   const token = getToken()

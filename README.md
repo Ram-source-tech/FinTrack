@@ -204,6 +204,10 @@ npm run dev
 
 Open <http://localhost:5173>. In anonymous mode, the app opens directly into a shared workspace and creates its workspace user on the first API request. MySQL and the schema must be available first. Set `VITE_AUTH_MODE=required` in `frontend/.env.local` to show the sign-in screen; the backend must also use `AUTH_MODE=required`.
 
+### Local fake-data demo (no database required)
+
+To preview the frontend without connecting to MySQL, open <http://localhost:5173/?demo=true>. FinTrack will use synthetic sample data stored only in that browser's local storage; edits stay in the browser and are not sent to the backend or shared with other visitors. The demo mode is opt-in and does not change production behavior. The API health endpoint can still run independently at <http://127.0.0.1:8000/health>.
+
 For a production frontend bundle:
 
 ```powershell
