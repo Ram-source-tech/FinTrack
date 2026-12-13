@@ -277,7 +277,49 @@ See `docs/validation_report.md` for the exact checks executed in the packaging e
 
 ## 8. Screenshots
 
-The `screenshots/` folder is reserved for verified local application captures. No mock screenshots are represented as runtime screenshots. Start the app with the steps above and capture the dashboard, transactions, budgets, reports and goals pages for a portfolio README.
+These runtime captures were taken from the local frontend in `?demo=true` mode. All displayed financial data is synthetic and stored only in the browser.
+
+<details>
+<summary>Dashboard</summary>
+<img src="screenshots/dashboard.png" alt="FinTrack dashboard with sample balances, cash-flow charts, category spending and budget progress" width="1000">
+</details>
+
+<details>
+<summary>Transactions</summary>
+<img src="screenshots/transactions.png" alt="FinTrack transaction ledger with sample records" width="1000">
+</details>
+
+<details>
+<summary>Categories</summary>
+<img src="screenshots/categories.png" alt="FinTrack expense and income categories" width="1000">
+</details>
+
+<details>
+<summary>Budgets</summary>
+<img src="screenshots/budgets.png" alt="FinTrack budgets with spending progress" width="1000">
+</details>
+
+<details>
+<summary>Reports</summary>
+<img src="screenshots/reports.png" alt="FinTrack financial report with income, expenses and category analysis" width="1000">
+</details>
+
+<details>
+<summary>Recurring payments</summary>
+<img src="screenshots/recurring-payments.png" alt="FinTrack recurring payment summary" width="800">
+<img src="screenshots/recurring-payments-list.png" alt="FinTrack recurring schedule register" width="800">
+</details>
+
+<details>
+<summary>Savings goals</summary>
+<img src="screenshots/savings-goals.png" alt="FinTrack savings goals and progress" width="1000">
+</details>
+
+<details>
+<summary>Settings</summary>
+<img src="screenshots/settings.png" alt="FinTrack shared demo profile settings" width="800">
+<img src="screenshots/settings-security.png" alt="FinTrack demo security and data settings" width="800">
+</details>
 
 ## 9. Security and deployment notes
 
