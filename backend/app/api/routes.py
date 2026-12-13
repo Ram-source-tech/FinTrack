@@ -9,6 +9,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from app.core.config import settings
 from app.core.dependencies import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.database.session import get_db
@@ -22,6 +23,11 @@ from app.schemas.recurring import RecurringInput
 from app.services.ownership import validate_budget_category, validate_transaction_references
 
 router = APIRouter()
+
+
+def _require_authentication() -> None:
+    if settings.auth_mode != "required":
+        raise HTTPException(status_code=404, detail="Authentication is disabled in anonymous mode")
 
 
 def _transaction_dict(row: Any) -> dict[str, Any]:
@@ -49,6 +55,7 @@ def _get_transaction_query(user_id: int):
 
 @router.post("/auth/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterInput, db: Session = Depends(get_db)):
+    _require_authentication()
     email = payload.email.lower()
     if db.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(status_code=409, detail="An account with this email already exists")
@@ -68,6 +75,7 @@ def register(payload: RegisterInput, db: Session = Depends(get_db)):
 
 @router.post("/auth/login", response_model=TokenOut)
 def login(payload: LoginInput, db: Session = Depends(get_db)):
+    _require_authentication()
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
     if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Incorrect email or password", headers={"WWW-Authenticate": "Bearer"})

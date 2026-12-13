@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Filter, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, CreditCard, Filter, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import Modal from '../components/Modal'
 import { api, money, type Account, type Category, type PaymentMethod, type Transaction, type User } from '../services/api'
 

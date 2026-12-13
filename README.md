@@ -6,7 +6,8 @@ FinTrack is a portfolio-ready, MySQL-first personal finance application. It comb
 
 ## Highlights
 
-- Multi-user registration/login using salted `scrypt` password hashes and signed HS256 JWTs.
+- Optional multi-user registration/login using salted `scrypt` password hashes and signed HS256 JWTs.
+- Configurable shared anonymous workspace for public demos; all visitors share and can change its data.
 - MySQL InnoDB schema with nine normalized tables, PK/FK relationships, unique and check constraints, timestamps and composite indexes.
 - Transaction CRUD with account/category/payment-method ownership validation and audit triggers.
 - SQL-powered dashboard summaries, monthly trend CTE, category breakdown, budget utilization and date-range reports.
@@ -29,7 +30,7 @@ FinTrack is a portfolio-ready, MySQL-first personal finance application. It comb
 
 ```mermaid
 flowchart LR
-    UI[React + TypeScript UI] -->|JSON / JWT| API[FastAPI REST API]
+    UI[React + TypeScript UI] -->|JSON / optional JWT| API[FastAPI REST API]
     API --> ORM[SQLAlchemy ORM]
     API --> SQL[MySQL analytical SQL]
     ORM --> DB[(MySQL 8 / InnoDB)]
@@ -37,7 +38,7 @@ flowchart LR
     DB -->|Triggers / Views / Routines| DB
 ```
 
-All financial API requests are scoped to the authenticated user's ID. The backend checks account ownership, category visibility and transaction/category type compatibility before writing. Database foreign keys and unique/check constraints are a second integrity layer. Built-in categories/payment methods are shared rows where `user_id IS NULL`.
+In authenticated mode, financial API requests are scoped to the signed-in user's ID. The backend checks account ownership, category visibility and transaction/category type compatibility before writing. Database foreign keys and unique/check constraints are a second integrity layer. Built-in categories/payment methods are shared rows where `user_id IS NULL`. In anonymous mode, every visitor shares one workspace; do not use it for real financial records or expose it as a private finance app.
 
 ## Project structure
 
@@ -154,11 +155,12 @@ pip install -r requirements.txt
 Copy-Item ..\.env.example .\.env
 ```
 
-Edit `backend\.env` and set `DATABASE_URL` and `JWT_SECRET_KEY`:
+Edit `backend\.env` and set `DATABASE_URL`, `JWT_SECRET_KEY`, and `AUTH_MODE`. Use `AUTH_MODE=anonymous` for the shared no-login demo, or `AUTH_MODE=required` for per-user sign-in:
 
 ```dotenv
 DATABASE_URL=mysql+pymysql://fintrack_app:Use-A-Strong-Local-Password@127.0.0.1:3306/fintrack?charset=utf8mb4
 JWT_SECRET_KEY=replace-this-with-a-long-random-secret-value
+AUTH_MODE=anonymous
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
@@ -200,7 +202,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API must be running and MySQL seeded before demo sign-in and dashboard data will work. The login panel includes the Aarav demo account for convenience.
+Open <http://localhost:5173>. In anonymous mode, the app opens directly into a shared workspace and creates its workspace user on the first API request. MySQL and the schema must be available first. Set `VITE_AUTH_MODE=required` in `frontend/.env.local` to show the sign-in screen; the backend must also use `AUTH_MODE=required`.
 
 For a production frontend bundle:
 
@@ -208,6 +210,28 @@ For a production frontend bundle:
 npm run build
 npm run preview
 ```
+
+### Public demo: Vercel frontend + Railway API/MySQL
+
+The repository includes `vercel.json` for the frontend and `backend/Dockerfile` for the API. Deploy the backend from this repository with Railway's service root directory set to `backend`; add a Railway MySQL service and configure these variables in Railway's private service settings:
+
+```dotenv
+DATABASE_URL=mysql+pymysql://<user>:<password>@<private-host>:<port>/fintrack?charset=utf8mb4
+AUTH_MODE=anonymous
+ANONYMOUS_USER_EMAIL=shared@fintrack.example.com
+CORS_ORIGINS=https://<your-vercel-domain>
+```
+
+Initialize a **new, empty** MySQL database with `database/schema.sql`, then apply `views.sql`, `functions.sql`, `procedures.sql`, `triggers.sql`, `indexes.sql`, and optionally `sample_data.sql` in that order. `schema.sql` drops and recreates FinTrack tables; never run it on a database containing data you need.
+
+Deploy the frontend from the repository root to Vercel, then configure these Vercel environment variables and redeploy:
+
+```dotenv
+VITE_API_BASE_URL=https://<your-railway-api-domain>/api
+VITE_AUTH_MODE=anonymous
+```
+
+Update Railway's `CORS_ORIGINS` to the exact Vercel site origin. Keep database credentials only in Railway's private variables; do not put them in Vercel frontend variables or source control. The public anonymous workspace is shared and editable by all visitors, so use synthetic demo data only.
 
 ## 5. API documentation
 
@@ -237,6 +261,7 @@ The default tests validate password hashing, JWT signing, SQL artifact coverage,
 
 ```powershell
 $env:FINTRACK_RUN_MYSQL_TESTS="1"
+$env:AUTH_MODE="required"
 pytest -q
 ```
 
@@ -252,6 +277,8 @@ The `screenshots/` folder is reserved for verified local application captures. N
 
 ## 9. Security and deployment notes
 
+- Anonymous mode is deliberately unauthenticated: every visitor can read, add, edit, and delete records in the same workspace. Use only synthetic demo data. For private financial data, set `AUTH_MODE=required` and `VITE_AUTH_MODE=required`.
+- Vercel hosts the frontend only. Configure `VITE_API_BASE_URL` to point to a separately hosted FastAPI API and configure its `DATABASE_URL`, `AUTH_MODE`, and `CORS_ORIGINS` in that host's private environment settings. Do not put database credentials in frontend variables or source control.
 - Change `JWT_SECRET_KEY`, the MySQL application password and demo credentials before exposing a deployment.
 - Serve behind HTTPS and restrict CORS to the real frontend origin.
 - Use a least-privilege MySQL account in production; separate schema migration permissions from runtime DML permissions.

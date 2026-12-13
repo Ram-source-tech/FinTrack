@@ -31,6 +31,8 @@ class Settings:
     api_prefix: str = os.getenv("API_PREFIX", "/api")
     database_url: str = os.getenv("DATABASE_URL", "mysql+pymysql://fintrack:change-me@127.0.0.1:3306/fintrack?charset=utf8mb4")
     jwt_secret_key: str = os.getenv("JWT_SECRET_KEY", "CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_BEFORE_DEPLOYMENT")
+    auth_mode: str = os.getenv("AUTH_MODE", "anonymous")
+    anonymous_user_email: str = os.getenv("ANONYMOUS_USER_EMAIL", "shared@fintrack.example.com")
     access_token_expire_minutes: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
     cors_origins: str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 

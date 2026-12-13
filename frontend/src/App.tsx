@@ -13,16 +13,18 @@ import Settings from './pages/Settings'
 import { api, getToken, setToken, type User } from './services/api'
 
 type Toast={id:number;message:string;type:'success'|'error'}
+const AUTH_MODE = import.meta.env.VITE_AUTH_MODE || 'anonymous'
 
 export default function App() {
- const [user,setUser]=useState<User|null>(null);const [checking,setChecking]=useState(true);const [page,setPage]=useState<Page>('Dashboard');const [sidebarOpen,setSidebarOpen]=useState(false);const [dark,setDark]=useState(true);const [toast,setToast]=useState<Toast|null>(null)
+ const [user,setUser]=useState<User|null>(null);const [checking,setChecking]=useState(true);const [workspaceError,setWorkspaceError]=useState('');const [page,setPage]=useState<Page>('Dashboard');const [sidebarOpen,setSidebarOpen]=useState(false);const [dark,setDark]=useState(true);const [toast,setToast]=useState<Toast|null>(null)
  const notify=(message:string,type:'success'|'error'='success')=>{setToast({id:Date.now(),message,type});window.setTimeout(()=>setToast(null),3600)}
- useEffect(()=>{const token=getToken();if(!token){setChecking(false);return}api<User>('/auth/me').then(setUser).catch(()=>setToken(null)).finally(()=>setChecking(false))},[])
+ useEffect(()=>{if(AUTH_MODE==='anonymous'){setToken(null);api<User>('/auth/me').then(setUser).catch((err:Error)=>setWorkspaceError(err.message)).finally(()=>setChecking(false));return}const token=getToken();if(!token){setChecking(false);return}api<User>('/auth/me').then(setUser).catch(()=>setToken(null)).finally(()=>setChecking(false))},[])
  useEffect(()=>{document.documentElement.classList.toggle('light',!dark)},[dark])
  useEffect(()=>{const handleSearch=()=>setPage('Transactions');window.addEventListener('fintrack-search',handleSearch);return()=>window.removeEventListener('fintrack-search',handleSearch)},[])
  const logout=()=>{setToken(null);setUser(null);setPage('Dashboard');notify('You have been signed out')}
  const onLogin=(next:User,token:string)=>{setToken(token);setUser(next);setPage('Dashboard');notify('Welcome to FinTrack')}
  if(checking)return <div className="grid min-h-screen place-items-center"><div className="text-center"><div className="mx-auto grid h-12 w-12 animate-pulse place-items-center rounded-2xl bg-teal-300/10 text-teal-200"><PieChart size={23}/></div><div className="mt-3 text-xs text-slate-500">Preparing your financial workspace...</div></div></div>
+ if(workspaceError)return <div className="grid min-h-screen place-items-center p-6"><div className="surface max-w-lg rounded-2xl p-7 text-center"><h1 className="font-display text-xl font-bold text-white">Workspace unavailable</h1><p className="mt-3 text-sm text-slate-400">{workspaceError}</p><p className="mt-2 text-xs text-slate-500">Check the API connection and MySQL setup, then try again.</p><button className="btn-primary mt-5 px-4 py-2 text-xs" onClick={()=>window.location.reload()}>Retry</button></div></div>
  if(!user)return <AuthScreen onLogin={onLogin} onToast={notify}/>
  const pages:Record<Page,ReactNode>={
   'Dashboard':<Dashboard user={user} onNavigate={setPage} onToast={notify}/>,
@@ -32,7 +34,7 @@ export default function App() {
   'Reports':<Reports user={user} onToast={notify}/>,
   'Recurring Payments':<Recurring user={user} onToast={notify}/>,
   'Savings Goals':<Goals user={user} onToast={notify}/>,
-  'Settings':<Settings user={user} onLogout={logout}/>,
+  'Settings':<Settings user={user} onLogout={AUTH_MODE==='anonymous'?undefined:logout} sharedWorkspace={AUTH_MODE==='anonymous'}/>,
  }
  return <><LayoutShell page={page} user={user} onNavigate={setPage} onMenu={()=>setSidebarOpen(true)} onClose={()=>setSidebarOpen(false)} onTheme={()=>setDark(d=>!d)} dark={dark} sidebarOpen={sidebarOpen}>{pages[page]}</LayoutShell>{toast&&<div role="status" className={`fixed bottom-5 right-5 z-[80] flex max-w-[calc(100vw-40px)] items-center gap-3 rounded-xl border px-4 py-3 text-xs shadow-2xl ${toast.type==='success'?'border-teal-300/20 bg-[#102b2d] text-teal-100':'border-rose-300/20 bg-[#321a25] text-rose-100'}`}><span className={`h-2 w-2 rounded-full ${toast.type==='success'?'bg-teal-300':'bg-rose-300'}`}/>{toast.message}</div>}</>
 }

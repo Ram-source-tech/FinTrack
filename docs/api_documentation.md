@@ -2,7 +2,7 @@
 
 Base URL: `http://127.0.0.1:8000/api` · Interactive OpenAPI: `http://127.0.0.1:8000/docs`
 
-All endpoints except registration/login and `/health` require `Authorization: Bearer <access_token>`. Data endpoints scope queries by the authenticated user's ID.
+In `AUTH_MODE=required`, all endpoints except registration/login and `/health` require `Authorization: Bearer <access_token>`, and data is scoped to the signed-in user. In `AUTH_MODE=anonymous` (the default), data endpoints need no token and use one shared workspace; every visitor can read and modify its records. Anonymous mode disables registration/login and is only suitable for synthetic demo data.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -53,8 +53,8 @@ The API validates amount/date/field shape with Pydantic, then validates that the
 
 ## Error conventions
 
-- `401`: missing, invalid or expired JWT.
-- `404`: resource does not exist for the current user (avoids leaking another user's IDs).
+- `401`: missing, invalid or expired JWT in authenticated mode.
+- `404`: authentication endpoint called while anonymous mode is enabled, or resource does not exist for the current user.
 - `409`: duplicate email or transaction reference conflict.
 - `422`: invalid payload, date range, category type, account ownership, or amount.
 
